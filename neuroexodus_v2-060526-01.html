@@ -1,0 +1,1302 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>NeuroExodus</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0D0B14;
+  --bg-card: #1A1628;
+  --bg-card2: #211E30;
+  --border: #2A2640;
+  --purple: #7C6FF7;
+  --purple-light: #9B96F8;
+  --purple-dim: #3D3875;
+  --gold: #F5C518;
+  --gold-dim: #8B6F0A;
+  --text: #F0EEFF;
+  --text-muted: #8A85A8;
+  --text-dim: #4A4668;
+  --green: #4CAF50;
+  --red: #F44336;
+  --orange: #FF9800;
+  --pink: #E91E63;
+  --blue: #2196F3;
+  --teal: #009688;
+}
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+body { background:var(--bg); color:var(--text); font-family:'Inter',sans-serif; font-size:15px; min-height:100vh; max-width:480px; margin:0 auto; overflow-x:hidden; }
+.screen { display:none; min-height:100vh; flex-direction:column; }
+.screen.active { display:flex; }
+
+/* LANDING */
+#s-landing { align-items:center; justify-content:center; padding:2rem; text-align:center; background:radial-gradient(ellipse at center,#1A1040 0%,#0D0B14 70%); }
+.landing-emoji { font-size:3rem; margin-bottom:1.5rem; }
+.landing-title { font-size:1.6rem; font-weight:800; margin-bottom:0.5rem; }
+.landing-sub { font-size:0.85rem; color:var(--text-muted); font-style:italic; margin-bottom:2.5rem; line-height:1.6; }
+.input-name { width:100%; background:var(--bg-card); border:1.5px solid var(--purple-dim); border-radius:14px; color:var(--text); padding:1rem 1.25rem; font-size:0.95rem; font-family:'Inter',sans-serif; outline:none; margin-bottom:0.85rem; text-align:center; transition:border-color 0.2s; }
+.input-name:focus { border-color:var(--purple); }
+.input-name::placeholder { color:var(--text-dim); }
+.btn-enter { width:100%; background:var(--purple-dim); border:none; border-radius:14px; color:var(--text-muted); padding:1rem; font-size:0.95rem; font-family:'Inter',sans-serif; font-weight:600; cursor:pointer; transition:all 0.2s; margin-bottom:0.75rem; }
+.btn-enter.ready { background:var(--purple); color:white; }
+.landing-note { font-size:0.75rem; color:var(--text-dim); }
+
+/* BOTTOM NAV */
+.bottom-nav { position:fixed; bottom:0; left:50%; transform:translateX(-50%); width:100%; max-width:480px; background:var(--bg-card); border-top:1px solid var(--border); display:flex; z-index:100; }
+.nav-btn { flex:1; background:none; border:none; color:var(--text-dim); padding:0.6rem 0.25rem; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:0.2rem; font-family:'Inter',sans-serif; transition:color 0.15s; }
+.nav-btn.active { color:var(--purple); }
+.nav-btn span { font-size:1.3rem; }
+.nav-btn label { font-size:0.58rem; font-weight:600; letter-spacing:0.05em; text-transform:uppercase; cursor:pointer; }
+
+/* MAIN */
+.main { flex:1; padding:1.25rem; padding-bottom:80px; overflow-y:auto; }
+
+/* HOME */
+.greeting { font-size:1.1rem; font-weight:700; margin-bottom:1.25rem; }
+.greeting span { color:var(--purple-light); }
+.info-card { background:var(--bg-card); border-radius:14px; padding:1rem 1.25rem; margin-bottom:1rem; }
+.info-card-label { font-size:0.65rem; font-weight:700; letter-spacing:0.1em; color:var(--purple-light); text-transform:uppercase; margin-bottom:0.5rem; }
+.info-card-text { font-size:0.88rem; color:var(--text-muted); line-height:1.6; }
+.orientacao-card { background:linear-gradient(135deg,#C9A227 0%,#8B6208 100%); border-radius:14px; padding:1.1rem 1.25rem; margin-bottom:1rem; display:flex; align-items:center; justify-content:space-between; cursor:pointer; transition:opacity 0.2s; }
+.orientacao-card:hover { opacity:0.9; }
+.orientacao-left { display:flex; align-items:center; gap:0.75rem; }
+.orientacao-icon { font-size:1.5rem; }
+.orientacao-title { font-weight:700; font-size:0.95rem; color:#000; }
+.orientacao-sub { font-size:0.72rem; color:rgba(0,0,0,0.7); margin-top:0.15rem; }
+.orientacao-arrow { font-size:1.1rem; color:rgba(0,0,0,0.6); }
+.mini-grid { display:grid; grid-template-columns:1fr 1fr; gap:0.85rem; margin-bottom:1.25rem; }
+.mini-card { background:var(--bg-card); border-radius:14px; padding:1rem; cursor:pointer; transition:background 0.15s; }
+.mini-card:hover { background:var(--bg-card2); }
+.mini-card-icon { font-size:1.3rem; margin-bottom:0.4rem; }
+.mini-card-title { font-weight:700; font-size:0.88rem; margin-bottom:0.2rem; }
+.mini-card-sub { font-size:0.72rem; color:var(--text-muted); }
+.mini-card-sub.gold { color:var(--gold); }
+.mini-card-sub.available { color:var(--green); }
+.mini-card-sub.timer { color:var(--orange); }
+.section-label { font-size:0.65rem; font-weight:700; letter-spacing:0.1em; color:var(--purple-light); text-transform:uppercase; margin-bottom:0.85rem; }
+.emocoes-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:0.6rem; margin-bottom:1.25rem; }
+.emocao-btn { background:var(--bg-card); border:1.5px solid transparent; border-radius:12px; padding:0.75rem 0.25rem; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:0.3rem; transition:all 0.15s; font-family:'Inter',sans-serif; }
+.emocao-btn:hover { border-color:var(--purple-dim); background:var(--bg-card2); }
+.emocao-btn.selected { border-color:var(--purple); background:rgba(124,111,247,0.15); }
+.emocao-emoji { font-size:1.4rem; }
+.emocao-label { font-size:0.6rem; color:var(--text-muted); font-weight:500; text-align:center; }
+.texto-livre { width:100%; background:var(--bg-card); border:1.5px solid var(--border); border-radius:14px; color:var(--text); padding:1rem 1.25rem; font-size:0.88rem; font-family:'Inter',sans-serif; resize:none; height:90px; outline:none; margin-bottom:1rem; transition:border-color 0.2s; }
+.texto-livre:focus { border-color:var(--purple); }
+.texto-livre::placeholder { color:var(--text-dim); }
+.btn-primary { width:100%; background:var(--purple); border:none; border-radius:14px; color:white; padding:1rem; font-size:0.95rem; font-family:'Inter',sans-serif; font-weight:700; cursor:pointer; transition:background 0.2s; margin-bottom:0.75rem; }
+.btn-primary:hover { background:var(--purple-light); }
+.btn-primary:disabled { opacity:0.5; cursor:not-allowed; }
+.btn-secondary { width:100%; background:var(--bg-card2); border:none; border-radius:14px; color:var(--text); padding:1rem; font-size:0.95rem; font-family:'Inter',sans-serif; font-weight:600; cursor:pointer; transition:background 0.2s; }
+.btn-secondary:hover { background:var(--border); }
+
+/* RESPIRAÇÃO */
+.resp-header { display:flex; align-items:center; gap:0.75rem; padding:1.25rem; border-bottom:1px solid var(--border); }
+.back-btn { background:none; border:none; color:var(--purple-light); font-size:1.1rem; cursor:pointer; padding:0; font-family:'Inter',sans-serif; }
+.resp-title { font-weight:800; font-size:1.1rem; }
+.resp-list { display:flex; flex-direction:column; gap:0.75rem; }
+.resp-item { background:var(--bg-card); border-radius:14px; padding:1rem 1.25rem; display:flex; align-items:center; justify-content:space-between; cursor:pointer; transition:background 0.15s; }
+.resp-item:hover { background:var(--bg-card2); }
+.resp-item-info { flex:1; }
+.resp-item-title { font-weight:700; font-size:0.95rem; margin-bottom:0.3rem; }
+.resp-item-desc { font-size:0.78rem; color:var(--text-muted); line-height:1.5; }
+.play-btn { width:40px; height:40px; background:var(--purple-dim); border:none; border-radius:50%; color:white; font-size:0.9rem; cursor:pointer; display:flex; align-items:center; justify-content:center; flex-shrink:0; margin-left:1rem; transition:background 0.15s; }
+.play-btn:hover { background:var(--purple); }
+
+/* RESP ATIVA */
+#s-resp-ativa { align-items:center; justify-content:center; text-align:center; padding:2rem; background:radial-gradient(ellipse at center,#1A1040 0%,#0D0B14 100%); }
+.resp-circle { width:200px; height:200px; border-radius:50%; border:3px solid var(--purple-dim); display:flex; align-items:center; justify-content:center; flex-direction:column; margin:2rem auto; transition:transform 0.5s ease,border-color 0.5s ease; }
+.resp-circle.inhale { transform:scale(1.2); border-color:var(--purple); }
+.resp-circle.hold { border-color:var(--gold); }
+.resp-circle.exhale { transform:scale(0.85); border-color:var(--purple-dim); }
+.resp-phase { font-size:1.1rem; font-weight:700; color:var(--purple-light); }
+.resp-count { font-size:3rem; font-weight:800; color:white; }
+.resp-cycles { font-size:0.8rem; color:var(--text-muted); margin-top:1rem; }
+.resp-name { font-size:1.3rem; font-weight:800; margin-bottom:0.5rem; }
+.resp-desc-text { font-size:0.85rem; color:var(--text-muted); margin-bottom:2rem; line-height:1.6; }
+.btn-stop { background:transparent; border:1.5px solid var(--border); border-radius:14px; color:var(--text-muted); padding:0.85rem 2rem; font-family:'Inter',sans-serif; font-size:0.9rem; cursor:pointer; transition:all 0.2s; }
+.btn-stop:hover { border-color:var(--red); color:var(--red); }
+
+/* DIÁRIO */
+.diario-empty { display:flex; flex-direction:column; align-items:center; justify-content:center; flex:1; text-align:center; padding:2rem; }
+.diario-emoji { font-size:3rem; margin-bottom:1rem; }
+.diario-title { font-size:1.1rem; font-weight:700; margin-bottom:0.75rem; }
+.diario-text { font-size:0.85rem; color:var(--text-muted); line-height:1.6; margin-bottom:2rem; }
+.diario-item { background:var(--bg-card); border-radius:12px; padding:1rem; margin-bottom:0.75rem; display:flex; align-items:center; gap:0.85rem; }
+.diario-emocao { font-size:1.5rem; }
+.diario-info { flex:1; }
+.diario-nome { font-weight:600; font-size:0.88rem; }
+.diario-data { font-size:0.72rem; color:var(--text-muted); margin-top:0.2rem; }
+
+/* AVISOS */
+.time-display { background:var(--bg-card); border-radius:14px; padding:1.1rem; text-align:center; font-size:1.5rem; font-weight:800; color:var(--purple-light); margin-bottom:0.75rem; }
+.time-input { width:100%; background:var(--bg-card); border:1.5px solid var(--border); border-radius:14px; color:var(--text); padding:0.85rem 1rem; font-size:1rem; font-family:'Inter',sans-serif; font-weight:600; outline:none; margin-bottom:1rem; text-align:center; transition:border-color 0.2s; }
+.time-input:focus { border-color:var(--purple); }
+.dias-label { font-size:0.65rem; font-weight:700; letter-spacing:0.1em; color:var(--text-dim); text-transform:uppercase; margin-bottom:0.75rem; }
+.dias-grid { display:flex; gap:0.5rem; flex-wrap:wrap; margin-bottom:1.25rem; }
+.dia-btn { background:var(--bg-card); border:1.5px solid var(--border); border-radius:10px; color:var(--text-muted); padding:0.5rem 0.75rem; font-size:0.8rem; font-family:'Inter',sans-serif; font-weight:600; cursor:pointer; transition:all 0.15s; }
+.dia-btn.active { background:var(--purple-dim); border-color:var(--purple); color:white; }
+.frase-aviso { background:var(--bg-card2); border-radius:12px; padding:1rem; font-size:0.83rem; font-style:italic; color:var(--text-muted); line-height:1.6; margin-bottom:1.25rem; }
+
+/* BUSCAR */
+.buscar-input { width:100%; background:var(--bg-card); border:none; border-radius:14px; color:var(--text); padding:0.9rem 1.25rem; font-size:0.88rem; font-family:'Inter',sans-serif; outline:none; margin-bottom:1.5rem; }
+.buscar-input::placeholder { color:var(--text-dim); }
+.buscar-categoria { margin-bottom:1.25rem; }
+.buscar-cat-label { font-size:0.65rem; font-weight:700; letter-spacing:0.1em; color:var(--text-dim); text-transform:uppercase; margin-bottom:0.75rem; }
+.buscar-item { display:flex; align-items:center; gap:0.75rem; padding:0.85rem 0; border-bottom:1px solid var(--border); cursor:pointer; transition:opacity 0.15s; }
+.buscar-item:hover { opacity:0.75; }
+.buscar-item:last-child { border-bottom:none; }
+.buscar-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+.dot-orange { background:var(--orange); }
+.dot-blue { background:var(--blue); }
+.dot-pink { background:var(--pink); }
+.dot-purple { background:var(--purple); }
+.dot-green { background:var(--green); }
+.buscar-item-info { flex:1; }
+.buscar-item-title { font-weight:600; font-size:0.88rem; margin-bottom:0.2rem; }
+.buscar-item-sub { font-size:0.72rem; color:var(--text-muted); }
+
+/* MODALS */
+.modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.7); z-index:200; display:none; align-items:flex-end; justify-content:center; }
+.modal-overlay.open { display:flex; }
+.modal-sheet { background:var(--bg-card); border-radius:20px 20px 0 0; padding:1.25rem; width:100%; max-width:480px; max-height:90vh; overflow-y:auto; padding-bottom:2rem; }
+.modal-handle { width:36px; height:4px; background:var(--border); border-radius:2px; margin:0 auto 1.25rem; }
+.jornada-title { font-weight:800; font-size:1.15rem; margin-bottom:0.25rem; }
+.jornada-sub { font-size:0.78rem; color:var(--text-muted); margin-bottom:1.25rem; }
+.stats-grid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:0.75rem; margin-bottom:1.25rem; }
+.stat-card { background:var(--bg-card2); border-radius:12px; padding:0.85rem; text-align:center; }
+.stat-num { font-size:1.5rem; font-weight:800; margin-bottom:0.2rem; }
+.stat-label { font-size:0.68rem; color:var(--text-muted); }
+.conquista-progress { background:var(--bg-card2); border-radius:12px; padding:1rem; margin-bottom:1.25rem; }
+.cp-label { font-size:0.72rem; color:var(--gold); font-weight:700; margin-bottom:0.5rem; }
+.cp-name { font-weight:700; font-size:0.9rem; margin-bottom:0.75rem; }
+.progress-bar { height:6px; background:var(--border); border-radius:3px; overflow:hidden; }
+.progress-fill { height:100%; background:var(--gold); border-radius:3px; transition:width 0.5s ease; }
+.cp-sub { font-size:0.7rem; color:var(--text-muted); margin-top:0.5rem; }
+.creditos-section { margin-bottom:1.25rem; }
+.creditos-title { font-size:0.65rem; font-weight:700; letter-spacing:0.1em; color:var(--purple-light); text-transform:uppercase; margin-bottom:0.75rem; }
+.credito-item { display:flex; justify-content:space-between; align-items:center; padding:0.65rem 0; border-bottom:1px solid var(--border); font-size:0.85rem; }
+.credito-item:last-child { border-bottom:none; }
+.credito-value { color:var(--gold); font-weight:700; }
+.conquistas-list { margin-bottom:1.25rem; }
+.conquista-item { display:flex; align-items:center; gap:0.85rem; padding:0.85rem 0; border-bottom:1px solid var(--border); }
+.conquista-item:last-child { border-bottom:none; }
+.conquista-icon { font-size:1.5rem; }
+.conquista-info { flex:1; }
+.conquista-name { font-weight:700; font-size:0.88rem; margin-bottom:0.2rem; }
+.conquista-desc { font-size:0.72rem; color:var(--text-muted); }
+.conquista-lock { font-size:0.9rem; color:var(--text-dim); }
+.historico-section { margin-bottom:1.25rem; }
+.historico-item { display:flex; justify-content:space-between; align-items:center; padding:0.65rem 0; border-bottom:1px solid var(--border); font-size:0.83rem; }
+.historico-valor { color:var(--gold); font-size:0.78rem; }
+.historico-data { color:var(--text-dim); font-size:0.72rem; }
+.btn-indicar { width:100%; background:rgba(124,111,247,0.2); border:1.5px solid var(--purple-dim); border-radius:14px; color:var(--purple-light); padding:1rem; font-size:0.88rem; font-family:'Inter',sans-serif; font-weight:700; cursor:pointer; margin-bottom:0.75rem; transition:background 0.2s; }
+.btn-indicar:hover { background:rgba(124,111,247,0.3); }
+
+/* MSG DIA */
+.msg-dia-title { font-weight:800; font-size:1.1rem; margin-bottom:0.25rem; }
+.msg-dia-restantes { color:var(--purple-light); font-size:0.75rem; }
+.msg-dia-timer { color:var(--orange); font-size:0.75rem; }
+.msg-dia-card { background:var(--bg-card2); border-radius:14px; padding:1.25rem; margin-bottom:1.25rem; }
+.msg-dia-tag { font-size:0.7rem; font-weight:700; letter-spacing:0.08em; color:var(--orange); text-transform:uppercase; margin-bottom:0.75rem; }
+.msg-dia-frase { font-size:1rem; font-style:italic; color:var(--text); line-height:1.7; }
+.msg-dia-loading { display:flex; gap:4px; justify-content:center; padding:2rem; }
+.msg-dia-loading span { width:6px; height:6px; border-radius:50%; background:var(--purple); animation:blink 1.2s ease-in-out infinite; }
+.msg-dia-loading span:nth-child(2) { animation-delay:0.2s; }
+.msg-dia-loading span:nth-child(3) { animation-delay:0.4s; }
+@keyframes blink { 0%,100%{opacity:0.25;transform:scale(0.8);}50%{opacity:1;transform:scale(1);} }
+.stars-row { display:flex; gap:0.5rem; justify-content:center; margin-bottom:0.5rem; }
+.star-btn { background:none; border:none; font-size:1.75rem; cursor:pointer; color:var(--gold-dim); transition:color 0.15s; padding:0; }
+.star-btn.lit { color:var(--gold); }
+.avaliar-note { text-align:center; font-size:0.72rem; color:var(--text-dim); margin-bottom:1.25rem; }
+.feedback-low { background:rgba(124,111,247,0.1); border:1px solid var(--purple-dim); border-radius:12px; padding:0.85rem 1rem; font-size:0.82rem; color:var(--text-muted); text-align:center; margin-bottom:1rem; line-height:1.6; display:none; }
+.avaliado-badge { color:var(--green); font-size:0.82rem; font-weight:700; text-align:center; margin-bottom:0.5rem; display:none; }
+
+/* ORIENTAÇÃO */
+.orient-textarea { width:100%; background:var(--bg-card2); border:1.5px solid var(--border); border-radius:12px; color:var(--text); padding:0.85rem 1rem; font-size:0.88rem; font-family:'Inter',sans-serif; resize:none; height:100px; outline:none; transition:border-color 0.2s; margin-bottom:0.75rem; }
+.orient-textarea:focus { border-color:var(--purple); }
+.orient-textarea::placeholder { color:var(--text-dim); }
+.orient-resposta { background:var(--bg-card2); border-radius:12px; padding:1rem; font-size:0.85rem; color:var(--text); line-height:1.7; margin-bottom:0.75rem; display:none; }
+.loading-dots { display:flex; gap:4px; justify-content:center; padding:1rem; }
+.loading-dots span { width:6px; height:6px; border-radius:50%; background:var(--purple); animation:blink 1.2s ease-in-out infinite; }
+.loading-dots span:nth-child(2) { animation-delay:0.2s; }
+.loading-dots span:nth-child(3) { animation-delay:0.4s; }
+
+/* CONQUISTA POPUP */
+.conquista-popup { position:fixed; inset:0; background:rgba(0,0,0,0.8); z-index:300; display:none; align-items:center; justify-content:center; padding:1.5rem; }
+.conquista-popup.open { display:flex; }
+.conquista-popup-card { background:var(--bg-card); border-radius:20px; padding:2rem; text-align:center; max-width:320px; width:100%; }
+.popup-icon { font-size:3rem; margin-bottom:1rem; }
+.popup-label { font-size:0.65rem; font-weight:700; letter-spacing:0.15em; color:var(--purple-light); text-transform:uppercase; margin-bottom:0.75rem; }
+.popup-title { font-size:1.2rem; font-weight:800; margin-bottom:0.5rem; }
+.popup-desc { font-size:0.83rem; color:var(--text-muted); margin-bottom:1.5rem; line-height:1.6; }
+
+/* ADMIN */
+#s-admin { background:var(--bg); }
+.admin-header { padding:1.25rem; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; }
+.admin-title { font-weight:800; font-size:1.1rem; }
+.admin-main { padding:1.25rem; overflow-y:auto; }
+.admin-section { margin-bottom:1.75rem; }
+.admin-section-title { font-size:0.65rem; font-weight:700; letter-spacing:0.1em; color:var(--purple-light); text-transform:uppercase; margin-bottom:0.85rem; }
+.admin-stats { display:grid; grid-template-columns:1fr 1fr; gap:0.75rem; }
+.admin-stat { background:var(--bg-card); border-radius:12px; padding:1rem; }
+.admin-stat-num { font-size:1.75rem; font-weight:800; margin-bottom:0.2rem; }
+.admin-stat-num.gold { color:var(--gold); }
+.admin-stat-num.green { color:var(--green); }
+.admin-stat-num.purple { color:var(--purple-light); }
+.admin-stat-num.orange { color:var(--orange); }
+.admin-stat-label { font-size:0.68rem; color:var(--text-muted); }
+.emocao-bar { display:flex; align-items:center; gap:0.75rem; margin-bottom:0.6rem; }
+.emocao-bar-label { font-size:0.78rem; min-width:100px; }
+.emocao-bar-track { flex:1; height:6px; background:var(--border); border-radius:3px; overflow:hidden; }
+.emocao-bar-fill { height:100%; background:var(--purple); border-radius:3px; }
+.emocao-bar-num { font-size:0.72rem; color:var(--text-muted); min-width:24px; text-align:right; }
+.user-row { display:flex; justify-content:space-between; align-items:center; padding:0.75rem 0; border-bottom:1px solid var(--border); font-size:0.82rem; }
+.user-row:last-child { border-bottom:none; }
+.user-row-name { font-weight:600; }
+.user-row-info { color:var(--text-muted); font-size:0.72rem; }
+.msg-sent-item { display:flex; justify-content:space-between; align-items:center; padding:0.6rem 0; border-bottom:1px solid var(--border); font-size:0.78rem; }
+.msg-sent-stars { color:var(--gold); }
+
+/* TOAST */
+.toast { position:fixed; bottom:90px; left:50%; transform:translateX(-50%) translateY(20px); background:var(--bg-card2); border:1px solid var(--purple-dim); border-radius:20px; color:var(--text); padding:0.65rem 1.25rem; font-size:0.82rem; font-weight:600; z-index:400; opacity:0; transition:all 0.3s ease; white-space:nowrap; }
+.toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<!-- LANDING -->
+<div id="s-landing" class="screen active">
+  <div class="landing-emoji">👋</div>
+  <h1 class="landing-title">bem-vindo(a) ao NeuroExodus</h1>
+  <p class="landing-sub">Inteligência Emocional. Alívio Imediato. Transformação Real.</p>
+  <input type="text" class="input-name" id="input-name" placeholder="como você gosta de ser chamado(a)?" oninput="checkName()">
+  <button class="btn-enter" id="btn-enter" onclick="entrar()">entrar →</button>
+  <p class="landing-note">seu nome fica salvo só aqui no seu celular</p>
+</div>
+
+<!-- HOME -->
+<div id="s-home" class="screen">
+  <div class="main">
+    <div class="greeting" id="greeting">boa tarde, <span id="user-name-display">você</span> 👋</div>
+    <div class="info-card">
+      <div class="info-card-label">Para que serve o NeuroExodus?</div>
+      <div class="info-card-text">Para o momento em que a cabeça não para e você não tem com quem falar. Em minutos você entende o que está sentindo — e o que fazer agora.</div>
+    </div>
+    <div class="orientacao-card" onclick="openModal('modal-orient')">
+      <div class="orientacao-left">
+        <span class="orientacao-icon">🧭</span>
+        <div>
+          <div class="orientacao-title">Orientação de Caminho</div>
+          <div class="orientacao-sub">consulta personalizada · baseada na sua jornada</div>
+        </div>
+      </div>
+      <span class="orientacao-arrow">→</span>
+    </div>
+    <div class="mini-grid">
+      <div class="mini-card" onclick="openMsgDia()">
+        <div class="mini-card-icon">✨</div>
+        <div class="mini-card-title">Mensagem do dia</div>
+        <div class="mini-card-sub" id="msg-status-home">carregando...</div>
+      </div>
+      <div class="mini-card" onclick="openModal('modal-jornada')">
+        <div class="mini-card-icon">⭐</div>
+        <div class="mini-card-title" id="creditos-display">1 crédito</div>
+        <div class="mini-card-sub gold">sua jornada →</div>
+      </div>
+    </div>
+    <div class="section-label">Como você está agora?</div>
+    <div class="emocoes-grid" id="emocoes-grid"></div>
+    <textarea class="texto-livre" id="texto-livre" placeholder="descreva em palavras o que não sai da sua cabeça..."></textarea>
+    <button class="btn-primary" onclick="iniciarSessao()">entender o que estou sentindo →</button>
+  </div>
+  <nav class="bottom-nav">
+    <button class="nav-btn active" onclick="goTab('home',this)"><span>🏠</span><label>Início</label></button>
+    <button class="nav-btn" onclick="goTab('resp',this)"><span>😮‍💨</span><label>Respiração</label></button>
+    <button class="nav-btn" onclick="goTab('diario',this)"><span>📓</span><label>Diário</label></button>
+    <button class="nav-btn" onclick="goTab('avisos',this)"><span>🔔</span><label>Avisos</label></button>
+    <button class="nav-btn" onclick="goTab('buscar',this)"><span>🔍</span><label>Buscar</label></button>
+  </nav>
+</div>
+
+<!-- RESPIRAÇÃO -->
+<div id="s-resp" class="screen">
+  <div class="resp-header">
+    <button class="back-btn" onclick="goTab('home',document.querySelector('.nav-btn'))">‹</button>
+    <span class="resp-title">respiração consciente</span>
+  </div>
+  <div class="main" style="padding-top:1rem">
+    <div class="section-label">Escolha a técnica</div>
+    <div class="resp-list">
+      <div class="resp-item" onclick="startResp('478')">
+        <div class="resp-item-info"><div class="resp-item-title">4·7·8 — Relaxamento</div><div class="resp-item-desc">Ativa o nervo vago e desacelera o sistema nervoso em menos de 60 segundos.</div></div>
+        <button class="play-btn">▶</button>
+      </div>
+      <div class="resp-item" onclick="startResp('box')">
+        <div class="resp-item-info"><div class="resp-item-title">Box — Equilíbrio</div><div class="resp-item-desc">Usada por forças especiais para manter calma sob pressão extrema.</div></div>
+        <button class="play-btn">▶</button>
+      </div>
+      <div class="resp-item" onclick="startResp('circular')">
+        <div class="resp-item-info"><div class="resp-item-title">Circular — Energia</div><div class="resp-item-desc">Aumenta oxigenação e clareza mental em menos de 2 minutos.</div></div>
+        <button class="play-btn">▶</button>
+      </div>
+      <div class="resp-item" onclick="startResp('coerencia')">
+        <div class="resp-item-info"><div class="resp-item-title">Coerência 5·5 — Foco</div><div class="resp-item-desc">Sincroniza coração e mente, criando estado de coerência cardíaca.</div></div>
+        <button class="play-btn">▶</button>
+      </div>
+    </div>
+  </div>
+  <nav class="bottom-nav">
+    <button class="nav-btn" onclick="goTab('home',this)"><span>🏠</span><label>Início</label></button>
+    <button class="nav-btn active" onclick="goTab('resp',this)"><span>😮‍💨</span><label>Respiração</label></button>
+    <button class="nav-btn" onclick="goTab('diario',this)"><span>📓</span><label>Diário</label></button>
+    <button class="nav-btn" onclick="goTab('avisos',this)"><span>🔔</span><label>Avisos</label></button>
+    <button class="nav-btn" onclick="goTab('buscar',this)"><span>🔍</span><label>Buscar</label></button>
+  </nav>
+</div>
+
+<!-- RESP ATIVA -->
+<div id="s-resp-ativa" class="screen">
+  <div style="text-align:center;padding:2rem 2rem 1rem">
+    <div class="resp-name" id="ra-name"></div>
+    <div class="resp-desc-text" id="ra-desc"></div>
+  </div>
+  <div style="flex:1;display:flex;align-items:center;justify-content:center;flex-direction:column">
+    <div class="resp-circle" id="resp-circle">
+      <div class="resp-phase" id="ra-phase">prepare-se</div>
+      <div class="resp-count" id="ra-count">—</div>
+    </div>
+    <div class="resp-cycles" id="ra-cycles">ciclo 0</div>
+  </div>
+  <div style="padding:1.5rem 2rem 2rem">
+    <button class="btn-stop" onclick="stopResp()">parar respiração</button>
+  </div>
+</div>
+
+<!-- DIÁRIO -->
+<div id="s-diario" class="screen">
+  <div class="resp-header">
+    <span style="font-weight:800;font-size:1.05rem">diário emocional</span>
+    <span style="font-size:0.75rem;color:var(--text-muted);margin-left:auto">seu mapa de padrões</span>
+  </div>
+  <div class="main" style="padding-top:1rem;display:flex;flex-direction:column">
+    <div id="diario-empty" class="diario-empty">
+      <div class="diario-emoji">📓</div>
+      <div class="diario-title">seu diário está vazio</div>
+      <div class="diario-text">Após cada sessão, registre como você saiu. Em 30 dias você verá o mapa completo dos seus padrões emocionais.</div>
+      <button class="btn-primary" style="max-width:280px" onclick="goTab('home',document.querySelectorAll('.nav-btn')[0])">começar uma sessão →</button>
+    </div>
+    <div id="diario-list" style="display:none"></div>
+  </div>
+  <nav class="bottom-nav">
+    <button class="nav-btn" onclick="goTab('home',this)"><span>🏠</span><label>Início</label></button>
+    <button class="nav-btn" onclick="goTab('resp',this)"><span>😮‍💨</span><label>Respiração</label></button>
+    <button class="nav-btn active" onclick="goTab('diario',this)"><span>📓</span><label>Diário</label></button>
+    <button class="nav-btn" onclick="goTab('avisos',this)"><span>🔔</span><label>Avisos</label></button>
+    <button class="nav-btn" onclick="goTab('buscar',this)"><span>🔍</span><label>Buscar</label></button>
+  </nav>
+</div>
+
+<!-- AVISOS -->
+<div id="s-avisos" class="screen">
+  <div class="main">
+    <div style="font-weight:800;font-size:1.1rem;margin-bottom:0.25rem">🔔 avisos</div>
+    <div style="font-size:0.8rem;color:var(--text-muted);margin-bottom:1.25rem">Configure quando receber sua mensagem diária.</div>
+    <div class="section-label">Horário</div>
+    <div class="time-display" id="time-display">08:00</div>
+    <input type="time" class="time-input" id="time-input" value="08:00" oninput="updateTime()">
+    <div class="dias-label">Dias</div>
+    <div class="dias-grid" id="dias-grid"></div>
+    <div class="frase-aviso">"Você não vai lembrar dos dias que ficou esperando o momento certo. Vai lembrar dos dias que agiu."</div>
+    <button class="btn-primary" onclick="saveAvisos()">salvar configuração</button>
+    <button class="btn-secondary" onclick="goTab('home',document.querySelector('.nav-btn'))">fechar</button>
+  </div>
+  <nav class="bottom-nav">
+    <button class="nav-btn" onclick="goTab('home',this)"><span>🏠</span><label>Início</label></button>
+    <button class="nav-btn" onclick="goTab('resp',this)"><span>😮‍💨</span><label>Respiração</label></button>
+    <button class="nav-btn" onclick="goTab('diario',this)"><span>📓</span><label>Diário</label></button>
+    <button class="nav-btn active" onclick="goTab('avisos',this)"><span>🔔</span><label>Avisos</label></button>
+    <button class="nav-btn" onclick="goTab('buscar',this)"><span>🔍</span><label>Buscar</label></button>
+  </nav>
+</div>
+
+<!-- BUSCAR -->
+<div id="s-buscar" class="screen">
+  <div class="resp-header"><span class="resp-title">buscar</span></div>
+  <div class="main" style="padding-top:1rem">
+    <input type="text" class="buscar-input" placeholder="o que não sai da sua cabeça?" oninput="filterBuscar(this.value)">
+    <div id="buscar-content"></div>
+  </div>
+  <nav class="bottom-nav">
+    <button class="nav-btn" onclick="goTab('home',this)"><span>🏠</span><label>Início</label></button>
+    <button class="nav-btn" onclick="goTab('resp',this)"><span>😮‍💨</span><label>Respiração</label></button>
+    <button class="nav-btn" onclick="goTab('diario',this)"><span>📓</span><label>Diário</label></button>
+    <button class="nav-btn" onclick="goTab('avisos',this)"><span>🔔</span><label>Avisos</label></button>
+    <button class="nav-btn active" onclick="goTab('buscar',this)"><span>🔍</span><label>Buscar</label></button>
+  </nav>
+</div>
+
+<!-- ADMIN -->
+<div id="s-admin" class="screen">
+  <div class="admin-header">
+    <span class="admin-title">📊 Dashboard Admin</span>
+    <button class="btn-secondary" style="width:auto;padding:0.4rem 0.85rem;font-size:0.72rem" onclick="showScreen('s-home')">sair</button>
+  </div>
+  <div class="admin-main">
+    <div class="admin-section">
+      <div class="admin-section-title">Visão geral</div>
+      <div class="admin-stats">
+        <div class="admin-stat"><div class="admin-stat-num purple" id="adm-users">0</div><div class="admin-stat-label">usuários cadastrados</div></div>
+        <div class="admin-stat"><div class="admin-stat-num green" id="adm-today">0</div><div class="admin-stat-label">acessos hoje</div></div>
+        <div class="admin-stat"><div class="admin-stat-num gold" id="adm-msgs">0</div><div class="admin-stat-label">mensagens entregues</div></div>
+        <div class="admin-stat"><div class="admin-stat-num orange" id="adm-stars">—</div><div class="admin-stat-label">avaliação média ⭐</div></div>
+        <div class="admin-stat"><div class="admin-stat-num purple" id="adm-sessoes">0</div><div class="admin-stat-label">sessões realizadas</div></div>
+        <div class="admin-stat"><div class="admin-stat-num green" id="adm-resp">0</div><div class="admin-stat-label">exercícios de respiração</div></div>
+      </div>
+    </div>
+    <div class="admin-section">
+      <div class="admin-section-title">Emoções mais frequentes</div>
+      <div id="adm-emocoes"></div>
+    </div>
+    <div class="admin-section">
+      <div class="admin-section-title">Usuários recentes</div>
+      <div id="adm-users-list"></div>
+    </div>
+    <div class="admin-section">
+      <div class="admin-section-title">Últimas mensagens avaliadas</div>
+      <div id="adm-msgs-list"></div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL JORNADA -->
+<div class="modal-overlay" id="modal-jornada" onclick="closeModal(event,'modal-jornada')">
+  <div class="modal-sheet" onclick="event.stopPropagation()">
+    <div class="modal-handle"></div>
+    <div class="jornada-title">sua jornada</div>
+    <div class="jornada-sub">cada dia presente é um passo real.</div>
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-num" id="j-creditos">1</div><div class="stat-label">créditos</div></div>
+      <div class="stat-card"><div class="stat-num">🔥 <span id="j-dias">1</span></div><div class="stat-label">dias seguidos</div></div>
+      <div class="stat-card"><div class="stat-num" id="j-conquistas">0</div><div class="stat-label">conquistas</div></div>
+    </div>
+    <div class="conquista-progress">
+      <div class="cp-label">próxima conquista: 🌱 Primeiro Passo</div>
+      <div class="progress-bar"><div class="progress-fill" id="j-progress" style="width:20%"></div></div>
+      <div class="cp-sub" id="j-progress-text">1 de 5 créditos · faltam 4</div>
+    </div>
+    <div class="creditos-section">
+      <div class="creditos-title">Como ganhar créditos</div>
+      <div class="credito-item"><span>Acesso diário</span><span class="credito-value">+1 ⭐</span></div>
+      <div class="credito-item"><span>Sessão concluída</span><span class="credito-value">+2 ⭐</span></div>
+      <div class="credito-item"><span>Exercício concluído</span><span class="credito-value">+3 ⭐</span></div>
+      <div class="credito-item"><span>Indicação de amigo</span><span class="credito-value">+10 ⭐</span></div>
+      <div class="credito-item"><span>Avaliou mensagem do dia</span><span class="credito-value">+1 ⭐</span></div>
+    </div>
+    <div class="conquistas-list">
+      <div class="creditos-title">Conquistas</div>
+      <div class="conquista-item"><span class="conquista-icon">🌱</span><div class="conquista-info"><div class="conquista-name">Primeiro Passo</div><div class="conquista-desc">Você começou. Isso já é mais do que a maioria.</div></div><span class="conquista-lock" id="c1-lock">🔒</span></div>
+      <div class="conquista-item"><span class="conquista-icon">🔥</span><div class="conquista-info"><div class="conquista-name">Constância</div><div class="conquista-desc">Você está criando um hábito real. Continue.</div></div><span class="conquista-lock" id="c2-lock">🔒</span></div>
+      <div class="conquista-item"><span class="conquista-icon">⚡</span><div class="conquista-info"><div class="conquista-name">Comprometido(a)</div><div class="conquista-desc">Acesso especial: 1 consulta exclusiva desbloqueada!</div></div><span class="conquista-lock" id="c3-lock">🔒</span></div>
+      <div class="conquista-item"><span class="conquista-icon">🌟</span><div class="conquista-info"><div class="conquista-name">Transformação</div><div class="conquista-desc">Meditação premium liberada por 7 dias.</div></div><span class="conquista-lock">🔒</span></div>
+      <div class="conquista-item"><span class="conquista-icon">🏆</span><div class="conquista-info"><div class="conquista-name">Exodus Completo</div><div class="conquista-desc">Plano Travessia grátis por 30 dias. Você merece.</div></div><span class="conquista-lock">🔒</span></div>
+    </div>
+    <div class="historico-section">
+      <div class="creditos-title">Histórico recente</div>
+      <div id="j-historico"></div>
+    </div>
+    <button class="btn-indicar" onclick="shareApp()">📱 indicar para um amigo (+10 ⭐)</button>
+    <button class="btn-secondary" onclick="closeModalById('modal-jornada')">fechar</button>
+  </div>
+</div>
+
+<!-- MODAL MENSAGEM DO DIA -->
+<div class="modal-overlay" id="modal-msg" onclick="closeModal(event,'modal-msg')">
+  <div class="modal-sheet" onclick="event.stopPropagation()">
+    <div class="modal-handle"></div>
+    <div id="msg-modal-content">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+        <div class="msg-dia-title">mensagem de hoje</div>
+        <div>
+          <div class="msg-dia-restantes" id="msg-restantes-label"></div>
+          <div class="msg-dia-timer" id="msg-timer-label" style="display:none"></div>
+        </div>
+      </div>
+      <div class="msg-dia-loading" id="msg-loading"><span></span><span></span><span></span></div>
+      <div id="msg-conteudo" style="display:none">
+        <div class="msg-dia-card">
+          <div class="msg-dia-tag" id="msg-tag"></div>
+          <div class="msg-dia-frase" id="msg-frase"></div>
+        </div>
+        <div style="text-align:center;font-size:0.8rem;color:var(--text-muted);margin-bottom:0.75rem">como essa mensagem conectou com você?</div>
+        <div class="stars-row" id="msg-stars">
+          <button class="star-btn" onclick="rateMsgDia(1)">★</button>
+          <button class="star-btn" onclick="rateMsgDia(2)">★</button>
+          <button class="star-btn" onclick="rateMsgDia(3)">★</button>
+          <button class="star-btn" onclick="rateMsgDia(4)">★</button>
+          <button class="star-btn" onclick="rateMsgDia(5)">★</button>
+        </div>
+        <div class="avaliar-note">avaliar ganha +1 crédito</div>
+        <div class="avaliado-badge" id="avaliado-badge">✓ avaliado! +1 crédito</div>
+        <div class="feedback-low" id="feedback-low">Obrigado pelo seu retorno — isso é muito importante para a gente continuar melhorando. Amanhã traremos algo diferente, mais alinhado com o que você precisa. 💜</div>
+      </div>
+      <div id="msg-esgotada" style="display:none;text-align:center;padding:1.5rem 0">
+        <div style="font-size:2rem;margin-bottom:0.75rem">✨</div>
+        <div style="font-weight:700;margin-bottom:0.5rem">você já acessou as 3 mensagens de hoje</div>
+        <div style="font-size:0.82rem;color:var(--text-muted);margin-bottom:1rem">novas mensagens disponíveis em</div>
+        <div style="font-size:1.5rem;font-weight:800;color:var(--purple-light)" id="timer-countdown">--:--:--</div>
+      </div>
+      <button class="btn-secondary" style="margin-top:0.75rem" onclick="closeModalById('modal-msg')">fechar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL ORIENTAÇÃO -->
+<div class="modal-overlay" id="modal-orient" onclick="closeModal(event,'modal-orient')">
+  <div class="modal-sheet" onclick="event.stopPropagation()">
+    <div class="modal-handle"></div>
+    <div class="jornada-title" style="margin-bottom:0.5rem">🧭 Orientação de Caminho</div>
+    <div class="jornada-sub">consulta personalizada com IA</div>
+    <textarea class="orient-textarea" id="orient-input" placeholder="O que está acontecendo com você agora?"></textarea>
+    <button class="btn-primary" id="orient-btn" onclick="gerarOrientacao()">gerar minha orientação →</button>
+    <div class="loading-dots" id="orient-loading" style="display:none"><span></span><span></span><span></span></div>
+    <div class="orient-resposta" id="orient-resposta"></div>
+    <button class="btn-secondary" onclick="closeModalById('modal-orient')">fechar</button>
+  </div>
+</div>
+
+<!-- CONQUISTA POPUP -->
+<div class="conquista-popup" id="conquista-popup">
+  <div class="conquista-popup-card">
+    <div class="popup-icon" id="popup-icon">🎯</div>
+    <div class="popup-label">Mensagem Especial</div>
+    <div class="popup-title" id="popup-title"></div>
+    <div class="popup-desc" id="popup-desc"></div>
+    <button class="btn-primary" onclick="closeConquista()">continuar ✨</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ============================================================
+// CONSTANTES
+// ============================================================
+const ADMIN_PASS = 'neuro2024admin';
+
+const EMOCOES = [
+  {emoji:'😰',label:'ansioso(a)'},{emoji:'🔄',label:'em loop'},{emoji:'😤',label:'culpado(a)'},
+  {emoji:'🤯',label:'sobrecarregado(a)'},{emoji:'😟',label:'inseguro(a)'},{emoji:'😨',label:'com medo'},
+  {emoji:'😠',label:'irritado(a)'},{emoji:'🔒',label:'travado(a)'},{emoji:'🫥',label:'sozinho(a)'},
+  {emoji:'😵‍💫',label:'exausto(a)'},{emoji:'🔍',label:'sem propósito'},{emoji:'😔',label:'pra baixo'},
+];
+
+const MSG_ESTILOS = [
+  {tag:'🔥 BORA FAZER', tipo:'ação'},
+  {tag:'💡 REFLEXÃO', tipo:'reflexão'},
+  {tag:'💜 ACOLHIMENTO', tipo:'acolhimento'},
+];
+
+const BUSCAR_DATA = {
+  'INCERTEZAS': [
+    {nome:'Espiral do E se...',desc:'Criando cenários catastróficos sobre algo que nem aconteceu.',cor:'dot-orange'},
+    {nome:'Antecipação do pior',desc:'Sofrendo antecipadamente por algo que está longe de acontecer.',cor:'dot-orange'},
+    {nome:'Busca por aprovação',desc:'Precisando constantemente que os outros validem suas escolhas.',cor:'dot-orange'},
+  ],
+  'PASSADO': [
+    {nome:'Revisão de conversas',desc:'Repassando uma discussão e pensando no que deveria ter dito.',cor:'dot-blue'},
+    {nome:'Rancor guardado',desc:'Relivendo mentalmente uma injustiça e alimentando a mágoa.',cor:'dot-blue'},
+    {nome:'Erro que não passa',desc:'Uma falha antiga que ninguém mais lembra, menos você.',cor:'dot-blue'},
+    {nome:'Culpa por descansar',desc:'Se sentindo culpado(a) por não ser produtivo(a) o tempo todo.',cor:'dot-blue'},
+  ],
+  'COTIDIANO': [
+    {nome:'O peso do Não',desc:'Culpa por ter dito não ou medo de dizer e decepcionar.',cor:'dot-pink'},
+    {nome:'Lista mental infinita',desc:'Na hora de dormir, a mente lista tudo que não pode esquecer.',cor:'dot-pink'},
+    {nome:'Perfeccionismo',desc:"Não entregando porque 'não está bom o suficiente'.",cor:'dot-pink'},
+    {nome:'Síndrome do Impostor',desc:'O medo de ser descoberto(a) como uma fraude.',cor:'dot-pink'},
+    {nome:'Comparação desleal',desc:'Olhando a vida dos outros e se perguntando por que a sua não é assim.',cor:'dot-pink'},
+    {nome:'Sobrecarga de decisões',desc:'A fadiga de tomar decisões pequenas e grandes o tempo todo.',cor:'dot-pink'},
+  ],
+  'RELAÇÕES': [
+    {nome:'Medo do julgamento',desc:'Imaginando o que os outros pensaram de você.',cor:'dot-purple'},
+    {nome:'Leitura de mente',desc:'Achando que sabe o que o outro está pensando.',cor:'dot-purple'},
+    {nome:'Medo de rejeição',desc:'Não se posicionando por medo de afastar as pessoas.',cor:'dot-purple'},
+    {nome:'Necessidade de controle',desc:'Tentando prever e controlar tudo ao seu redor.',cor:'dot-purple'},
+    {nome:'Raiva reprimida',desc:'Engolindo a raiva e sentindo que vai explodir.',cor:'dot-purple'},
+    {nome:'Mágoa antiga',desc:'Uma dor de relacionamento que não passou completamente.',cor:'dot-purple'},
+  ],
+  'EXISTENCIAL': [
+    {nome:'Falta de propósito',desc:'Sentindo que o que você faz não faz sentido.',cor:'dot-green'},
+    {nome:'Tempo perdido',desc:'A sensação de que você está ficando para trás na vida.',cor:'dot-green'},
+    {nome:'Escassez',desc:'O medo constante de perder o que tem ou não ter o suficiente.',cor:'dot-green'},
+    {nome:'Dúvida do próprio valor',desc:'A sensação de que nada dá certo para você.',cor:'dot-green'},
+  ],
+};
+
+const RESP_DATA = {
+  '478':{name:'4·7·8 — Relaxamento',desc:'Ativa o nervo vago e desacelera o sistema nervoso em menos de 60 segundos.',phases:[{n:'inspira',t:4},{n:'segura',t:7},{n:'expira',t:8}],cycles:4},
+  'box':{name:'Box — Equilíbrio',desc:'Usada por forças especiais para manter calma sob pressão extrema.',phases:[{n:'inspira',t:4},{n:'segura',t:4},{n:'expira',t:4},{n:'segura',t:4}],cycles:4},
+  'circular':{name:'Circular — Energia',desc:'Aumenta oxigenação e clareza mental em menos de 2 minutos.',phases:[{n:'inspira',t:4},{n:'expira',t:4}],cycles:6},
+  'coerencia':{name:'Coerência 5·5 — Foco',desc:'Sincroniza coração e mente, criando estado de coerência cardíaca.',phases:[{n:'inspira',t:5},{n:'expira',t:5}],cycles:6},
+};
+
+// ============================================================
+// STORAGE
+// ============================================================
+const DB = {
+  get:(k,d)=>{try{const v=localStorage.getItem('ne2_'+k);return v?JSON.parse(v):d;}catch{return d;}},
+  set:(k,v)=>{try{localStorage.setItem('ne2_'+k,JSON.stringify(v));}catch{}},
+};
+
+// ============================================================
+// ESTADO
+// ============================================================
+let S = {
+  name: DB.get('name',''),
+  creditos: DB.get('creditos',0),
+  dias: DB.get('dias',1),
+  conquistas: DB.get('conquistas',0),
+  historico: DB.get('historico',[]),
+  diario: DB.get('diario',[]),
+  // Perfil emocional para personalização
+  perfil: DB.get('perfil',{
+    emocoes_freq: {},   // emocao -> count
+    stars_total: 0,
+    stars_count: 0,
+    estilos_pref: {},   // tipo -> avg_stars
+    palavras_freq: [],  // palavras frequentes do texto livre
+    dias_uso: 0,
+    ultima_emocao: null,
+  }),
+  // Mensagens do dia
+  msgs_hoje: DB.get('msgs_hoje',{data:'',msgs:[],avaliadas:[]}),
+  selectedEmocao: null,
+  respTimer: null,
+  avisosDias: DB.get('avisosDias',['Seg','Ter','Qua','Qui','Sex']),
+  avisosHora: DB.get('avisosHora','08:00'),
+  timerInterval: null,
+  // Admin
+  adminUsers: DB.get('adminUsers',[]),
+  adminStats: DB.get('adminStats',{sessoes:0,resp:0,msgs_total:0}),
+};
+
+// ============================================================
+// UTILS
+// ============================================================
+function hoje() { return new Date().toLocaleDateString('pt-BR'); }
+function toast(msg) {
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3000);
+}
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+function goTab(tab,btn) {
+  const map={home:'s-home',resp:'s-resp',diario:'s-diario',avisos:'s-avisos',buscar:'s-buscar'};
+  showScreen(map[tab]);
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  if(tab==='buscar') renderBuscar('');
+  if(tab==='diario') renderDiario();
+}
+function openModal(id) {
+  document.getElementById(id).classList.add('open');
+  if(id==='modal-jornada'){renderHistorico();updateCreditosDisplay();}
+}
+function closeModal(ev,id) { if(ev.target.id===id) closeModalById(id); }
+function closeModalById(id) {
+  document.getElementById(id).classList.remove('open');
+  if(id==='modal-orient'){document.getElementById('orient-input').value='';document.getElementById('orient-resposta').style.display='none';}
+  if(id==='modal-msg' && S.timerInterval){clearInterval(S.timerInterval);}
+}
+
+// ============================================================
+// LANDING
+// ============================================================
+function checkName() {
+  const v=document.getElementById('input-name').value.trim();
+  document.getElementById('btn-enter').classList.toggle('ready',v.length>0);
+}
+function entrar() {
+  const name=document.getElementById('input-name').value.trim();
+  if(!name) return;
+  S.name=name; DB.set('name',name);
+
+  // Registrar usuário no admin
+  const users=S.adminUsers;
+  if(!users.find(u=>u.name===name)) {
+    users.push({name,data:hoje(),creditos:0,sessoes:0});
+    S.adminUsers=users; DB.set('adminUsers',users);
+  }
+
+  // Crédito de acesso diário
+  const lastAccess=DB.get('lastAccess','');
+  if(lastAccess!==hoje()) {
+    DB.set('lastAccess',hoje());
+    addCredito('Acesso diário',1);
+    S.perfil.dias_uso++;
+    DB.set('perfil',S.perfil);
+  }
+
+  initHome();
+  showScreen('s-home');
+}
+
+// ============================================================
+// HOME
+// ============================================================
+function initHome() {
+  const hour=new Date().getHours();
+  const period=hour<12?'bom dia':hour<18?'boa tarde':'boa noite';
+  document.getElementById('greeting').innerHTML=`${period}, <span>${S.name}</span> 👋`;
+  updateCreditosDisplay();
+  renderEmocoes();
+  updateMsgStatus();
+}
+
+function updateCreditosDisplay() {
+  S.creditos=DB.get('creditos',0);
+  document.getElementById('creditos-display').textContent=`${S.creditos} crédito${S.creditos!==1?'s':''}`;
+  const jc=document.getElementById('j-creditos');
+  if(jc) jc.textContent=S.creditos;
+  const jd=document.getElementById('j-dias');
+  if(jd) jd.textContent=S.perfil.dias_uso||1;
+  const jconq=document.getElementById('j-conquistas');
+  if(jconq) jconq.textContent=S.conquistas;
+  const pct=Math.min((S.creditos/5)*100,100);
+  const prog=document.getElementById('j-progress');
+  if(prog) prog.style.width=pct+'%';
+  const txt=document.getElementById('j-progress-text');
+  if(txt) txt.textContent=`${S.creditos} de 5 créditos · faltam ${Math.max(0,5-S.creditos)}`;
+}
+
+function renderEmocoes() {
+  const grid=document.getElementById('emocoes-grid');
+  grid.innerHTML='';
+  EMOCOES.forEach((e,i)=>{
+    const btn=document.createElement('button');
+    btn.className='emocao-btn';
+    btn.innerHTML=`<span class="emocao-emoji">${e.emoji}</span><span class="emocao-label">${e.label}</span>`;
+    btn.onclick=()=>selectEmocao(i,btn);
+    grid.appendChild(btn);
+  });
+}
+
+function selectEmocao(idx,btn) {
+  document.querySelectorAll('.emocao-btn').forEach(b=>b.classList.remove('selected'));
+  btn.classList.add('selected');
+  S.selectedEmocao=idx;
+  // Abre orientação imediata sobre a emoção selecionada
+  const emocao = EMOCOES[idx];
+  openModal('modal-orient');
+  setTimeout(()=>{
+    const el=document.getElementById('orient-input');
+    if(el) {
+      el.value = `Estou me sentindo ${emocao.label} agora.`;
+      // Auto-gera a orientação
+      gerarOrientacao();
+    }
+  }, 200);
+}
+
+function addCredito(texto,valor) {
+  S.creditos=DB.get('creditos',0)+valor;
+  DB.set('creditos',S.creditos);
+  S.historico.unshift({texto,valor:`+${valor}⭐`,data:hoje()});
+  DB.set('historico',S.historico);
+
+  // Atualizar admin
+  const users=S.adminUsers;
+  const u=users.find(u=>u.name===S.name);
+  if(u){u.creditos=(u.creditos||0)+valor;DB.set('adminUsers',users);}
+
+  updateCreditosDisplay();
+
+  if(S.creditos>=5&&S.conquistas===0){
+    S.conquistas=1;DB.set('conquistas',S.conquistas);
+    const lock=document.getElementById('c1-lock');if(lock)lock.textContent='✓';
+    setTimeout(()=>showConquista('🌱','Primeiro Passo desbloqueado!','Você começou. Isso já é mais do que a maioria.'),800);
+  }
+  if(S.creditos>=15&&S.conquistas<2){
+    S.conquistas=2;DB.set('conquistas',S.conquistas);
+    const lock=document.getElementById('c2-lock');if(lock)lock.textContent='✓';
+  }
+  if(S.creditos>=30&&S.conquistas<3){
+    S.conquistas=3;DB.set('conquistas',S.conquistas);
+    const lock=document.getElementById('c3-lock');if(lock)lock.textContent='✓';
+  }
+}
+
+function iniciarSessao() {
+  const emocao=S.selectedEmocao!==null?EMOCOES[S.selectedEmocao]:null;
+  const texto=document.getElementById('texto-livre').value.trim();
+  if(!emocao&&!texto){toast('Selecione como está se sentindo ou descreva o que está acontecendo.');return;}
+
+  // Atualizar perfil emocional
+  if(emocao){
+    S.perfil.emocoes_freq[emocao.label]=(S.perfil.emocoes_freq[emocao.label]||0)+1;
+    S.perfil.ultima_emocao=emocao.label;
+  }
+  if(texto){
+    const palavras=texto.toLowerCase().split(/\s+/).filter(p=>p.length>4);
+    palavras.forEach(p=>{
+      const idx=S.perfil.palavras_freq.findIndex(x=>x.p===p);
+      if(idx>=0)S.perfil.palavras_freq[idx].c++;
+      else S.perfil.palavras_freq.push({p,c:1});
+    });
+    S.perfil.palavras_freq.sort((a,b)=>b.c-a.c);
+    S.perfil.palavras_freq=S.perfil.palavras_freq.slice(0,20);
+  }
+  DB.set('perfil',S.perfil);
+
+  // Salvar diário
+  const entry={emocao:emocao?emocao.emoji:'💭',nome:emocao?emocao.label:'Sessão livre',data:hoje(),texto};
+  S.diario.push(entry);DB.set('diario',S.diario);
+
+  // Stats admin
+  S.adminStats.sessoes++;DB.set('adminStats',S.adminStats);
+  const users=S.adminUsers;
+  const u=users.find(u=>u.name===S.name);
+  if(u){u.sessoes=(u.sessoes||0)+1;DB.set('adminUsers',users);}
+
+  addCredito('Sessão concluída',2);
+  toast('Sessão registrada! +2 créditos ⭐');
+
+  S.selectedEmocao=null;
+  document.querySelectorAll('.emocao-btn').forEach(b=>b.classList.remove('selected'));
+  document.getElementById('texto-livre').value='';
+
+  setTimeout(()=>openModal('modal-orient'),600);
+}
+
+function renderHistorico() {
+  const el=document.getElementById('j-historico');
+  if(!el) return;
+  el.innerHTML=S.historico.slice(0,5).map(h=>`<div class="historico-item"><span>${h.texto}</span><span><span class="historico-valor">${h.valor}</span> <span class="historico-data">${h.data}</span></span></div>`).join('');
+}
+
+// ============================================================
+// MENSAGEM DO DIA
+// ============================================================
+function updateMsgStatus() {
+  const msgs=verificarMsgsHoje();
+  const restantes=3-msgs.length;
+  const statusEl=document.getElementById('msg-status-home');
+  if(!statusEl) return;
+  if(restantes>0){
+    statusEl.className='mini-card-sub available';
+    statusEl.textContent=`${restantes} disponíve${restantes===1?'l':'is'} hoje`;
+  } else {
+    statusEl.className='mini-card-sub timer';
+    statusEl.textContent='disponível em breve';
+  }
+}
+
+function verificarMsgsHoje() {
+  const msgsData=DB.get('msgs_hoje',{data:'',msgs:[]});
+  if(msgsData.data!==hoje()) { DB.set('msgs_hoje',{data:hoje(),msgs:[],avaliadas:[]}); return []; }
+  return msgsData.msgs||[];
+}
+
+function openMsgDia() {
+  const msgs=verificarMsgsHoje();
+  openModal('modal-msg');
+
+  if(msgs.length>=3){
+    // Mostrar contador
+    document.getElementById('msg-loading').style.display='none';
+    document.getElementById('msg-conteudo').style.display='none';
+    document.getElementById('msg-esgotada').style.display='block';
+    document.getElementById('msg-restantes-label').style.display='none';
+    document.getElementById('msg-timer-label').style.display='none';
+    startCountdown();
+  } else {
+    document.getElementById('msg-esgotada').style.display='none';
+    document.getElementById('msg-conteudo').style.display='none';
+    document.getElementById('msg-loading').style.display='flex';
+    document.getElementById('msg-restantes-label').textContent=`${3-msgs.length} restante${3-msgs.length!==1?'s':''} hoje`;
+    document.getElementById('msg-restantes-label').style.display='block';
+    document.getElementById('avaliado-badge').style.display='none';
+    document.getElementById('feedback-low').style.display='none';
+    document.querySelectorAll('#msg-stars .star-btn').forEach(b=>b.classList.remove('lit'));
+    gerarMensagemDia(msgs.length);
+  }
+}
+
+async function gerarMensagemDia(idx) {
+  // Escolher estilo baseado no perfil
+  const estiloIdx = S.perfil.dias_uso < 3 ? idx % 3 : escolherEstiloPerfil(idx);
+  const estilo = MSG_ESTILOS[estiloIdx];
+
+  // Construir contexto do perfil para a IA
+  const emocaoFreq = Object.entries(S.perfil.emocoes_freq).sort((a,b)=>b[1]-a[1]).slice(0,3).map(e=>e[0]).join(', ');
+  const avgStars = S.perfil.stars_count>0?(S.perfil.stars_total/S.perfil.stars_count).toFixed(1):'sem avaliações ainda';
+  const estilosPref = Object.entries(S.perfil.estilos_pref).sort((a,b)=>b[1]-a[1]).map(e=>`${e[0]}(${e[1].toFixed(1)}★)`).join(', ');
+  const palavras = S.perfil.palavras_freq.slice(0,5).map(p=>p.p).join(', ');
+
+  const ehPrimeiroDia = S.perfil.dias_uso < 3;
+
+  const prompt = ehPrimeiroDia
+    ? `Crie uma mensagem de boas-vindas calorosa e motivadora para ${S.name || 'a pessoa'}, que está começando a usar o NeuroExodus.
+Estilo: ${estilo.tipo}. Máximo 3 linhas. Sem diagnóstico. Linguagem simples e acessível. Foco em alívio imediato e acolhimento.
+Retorne APENAS a mensagem, sem aspas, sem explicação.`
+    : `Crie uma mensagem de alívio emocional personalizada para ${S.name || 'a pessoa'}.
+
+Perfil emocional desta pessoa:
+- Emoções mais frequentes: ${emocaoFreq || 'variadas'}
+- Última emoção registrada: ${S.perfil.ultima_emocao || 'não identificada'}
+- Avaliação média das mensagens: ${avgStars}
+- Estilos mais bem avaliados: ${estilosPref || 'ainda calibrando'}
+- Palavras frequentes no que escreve: ${palavras || 'variadas'}
+- Dias de uso: ${S.perfil.dias_uso}
+
+Estilo desta mensagem: ${estilo.tipo}
+Esta é a mensagem ${idx+1} de 3 do dia — deve ser diferente das anteriores.
+
+Máximo 3 linhas. Sem diagnóstico. Linguagem simples. Foco em alívio imediato.
+Retorne APENAS a mensagem, sem aspas, sem explicação.`;
+
+  try {
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:200,messages:[{role:'user',content:prompt}]})
+    });
+    const data=await res.json();
+    const texto=data.content?.[0]?.text||msgFallback(estilo.tipo);
+    mostrarMensagem(texto,estilo,idx);
+  } catch {
+    mostrarMensagem(msgFallback(estilo.tipo),estilo,idx);
+  }
+}
+
+function escolherEstiloPerfil(idx) {
+  // Se tem preferência clara, usa ela
+  const pref=S.perfil.estilos_pref;
+  if(Object.keys(pref).length===0) return idx%3;
+
+  // Ordena por estrelas médias
+  const sorted=Object.entries(pref).sort((a,b)=>b[1]-a[1]);
+  const estilosOrdenados=sorted.map(e=>MSG_ESTILOS.findIndex(m=>m.tipo===e[0])).filter(i=>i>=0);
+
+  // Mensagem 1: melhor estilo, Mensagem 2: segundo melhor, Mensagem 3: terceiro
+  const i=estilosOrdenados[idx%estilosOrdenados.length];
+  return i>=0?i:idx%3;
+}
+
+function msgFallback(tipo) {
+  const fallbacks={
+    'ação':'Você tem mais força do que imagina. Um pequeno passo hoje já é uma vitória real.',
+    'reflexão':'O que você está sentindo faz todo sentido. Sua mente está processando — e isso tem um ritmo próprio.',
+    'acolhimento':'Está tudo bem não estar bem. Você não precisa resolver tudo agora. Respira.',
+  };
+  return fallbacks[tipo]||'Você está aqui. Isso já é um ato de coragem.';
+}
+
+function mostrarMensagem(texto,estilo,idx) {
+  document.getElementById('msg-loading').style.display='none';
+  document.getElementById('msg-conteudo').style.display='block';
+  document.getElementById('msg-tag').textContent=estilo.tag;
+  document.getElementById('msg-frase').textContent=texto;
+
+  // Salvar mensagem
+  const msgsData=DB.get('msgs_hoje',{data:hoje(),msgs:[],avaliadas:[]});
+  msgsData.msgs.push({texto,estilo:estilo.tipo,idx,avaliada:false,stars:0});
+  DB.set('msgs_hoje',msgsData);
+
+  S.adminStats.msgs_total++;
+  DB.set('adminStats',S.adminStats);
+  updateMsgStatus();
+}
+
+function rateMsgDia(n) {
+  document.querySelectorAll('#msg-stars .star-btn').forEach((b,i)=>b.classList.toggle('lit',i<n));
+
+  const msgsData=DB.get('msgs_hoje',{data:hoje(),msgs:[],avaliadas:[]});
+  const lastMsg=msgsData.msgs[msgsData.msgs.length-1];
+  if(lastMsg&&!lastMsg.avaliada){
+    lastMsg.avaliada=true;
+    lastMsg.stars=n;
+    DB.set('msgs_hoje',msgsData);
+
+    // Atualizar perfil
+    S.perfil.stars_total+=n;
+    S.perfil.stars_count++;
+    if(lastMsg.estilo){
+      const prev=S.perfil.estilos_pref[lastMsg.estilo]||0;
+      const count=S.perfil.estilos_pref[lastMsg.estilo+'_count']||0;
+      S.perfil.estilos_pref[lastMsg.estilo]=(prev*count+n)/(count+1);
+      S.perfil.estilos_pref[lastMsg.estilo+'_count']=count+1;
+    }
+    DB.set('perfil',S.perfil);
+  }
+
+  document.getElementById('avaliado-badge').style.display='block';
+  document.querySelector('.avaliar-note').style.display='none';
+
+  if(n<=2){
+    document.getElementById('feedback-low').style.display='block';
+  }
+
+  addCredito('Avaliou mensagem do dia',1);
+}
+
+function startCountdown() {
+  if(S.timerInterval) clearInterval(S.timerInterval);
+  function tick(){
+    const now=new Date();
+    const meia=new Date();
+    meia.setHours(24,0,0,0);
+    const diff=meia-now;
+    const h=Math.floor(diff/3600000);
+    const m=Math.floor((diff%3600000)/60000);
+    const s=Math.floor((diff%60000)/1000);
+    const el=document.getElementById('timer-countdown');
+    if(el) el.textContent=`${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  }
+  tick();
+  S.timerInterval=setInterval(tick,1000);
+}
+
+// ============================================================
+// RESPIRAÇÃO
+// ============================================================
+function startResp(tipo) {
+  const r=RESP_DATA[tipo];
+  document.getElementById('ra-name').textContent=r.name;
+  document.getElementById('ra-desc').textContent=r.desc;
+  showScreen('s-resp-ativa');
+  runResp(r);
+}
+
+function runResp(r) {
+  let cycle=0,phaseIdx=0,count=0;
+  const circle=document.getElementById('resp-circle');
+  const phaseEl=document.getElementById('ra-phase');
+  const countEl=document.getElementById('ra-count');
+  const cyclesEl=document.getElementById('ra-cycles');
+
+  function nextPhase(){
+    if(cycle>=r.cycles){
+      circle.className='resp-circle';
+      phaseEl.textContent='concluído! ✨';
+      countEl.textContent='—';
+      cyclesEl.textContent=`${r.cycles} ciclos completos`;
+      S.adminStats.resp++;DB.set('adminStats',S.adminStats);
+      addCredito('Exercício concluído',3);
+      toast('+3 créditos ⭐');
+      return;
+    }
+    const phase=r.phases[phaseIdx];
+    phaseEl.textContent=phase.n;
+    count=phase.t;
+    countEl.textContent=count;
+    circle.className='resp-circle '+(phase.n==='inspira'?'inhale':phase.n==='segura'?'hold':'exhale');
+    cyclesEl.textContent=`ciclo ${cycle+1} de ${r.cycles}`;
+    S.respTimer=setInterval(()=>{
+      count--;countEl.textContent=count;
+      if(count<=0){clearInterval(S.respTimer);phaseIdx++;if(phaseIdx>=r.phases.length){phaseIdx=0;cycle++;}setTimeout(nextPhase,300);}
+    },1000);
+  }
+  nextPhase();
+}
+
+function stopResp() {
+  if(S.respTimer){clearInterval(S.respTimer);S.respTimer=null;}
+  showScreen('s-resp');
+  document.querySelectorAll('.nav-btn').forEach((b,i)=>b.classList.toggle('active',i===1));
+}
+
+// ============================================================
+// DIÁRIO
+// ============================================================
+function renderDiario() {
+  const empty=document.getElementById('diario-empty');
+  const list=document.getElementById('diario-list');
+  if(S.diario.length===0){empty.style.display='flex';list.style.display='none';}
+  else{
+    empty.style.display='none';list.style.display='block';
+    list.innerHTML=S.diario.slice().reverse().map(d=>`<div class="diario-item"><span class="diario-emocao">${d.emocao}</span><div class="diario-info"><div class="diario-nome">${d.nome}</div><div class="diario-data">${d.data}${d.texto?' · '+d.texto.substring(0,40)+'...':''}</div></div></div>`).join('');
+  }
+}
+
+// ============================================================
+// AVISOS
+// ============================================================
+function initAvisos() {
+  const dias=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+  const grid=document.getElementById('dias-grid');
+  grid.innerHTML='';
+  dias.forEach(d=>{
+    const btn=document.createElement('button');
+    btn.className='dia-btn'+(S.avisosDias.includes(d)?' active':'');
+    btn.textContent=d;
+    btn.onclick=()=>{btn.classList.toggle('active');if(btn.classList.contains('active'))S.avisosDias.push(d);else S.avisosDias=S.avisosDias.filter(x=>x!==d);};
+    grid.appendChild(btn);
+  });
+  document.getElementById('time-input').value=S.avisosHora;
+  document.getElementById('time-display').textContent=S.avisosHora;
+}
+
+function updateTime() {
+  const val=document.getElementById('time-input').value;
+  document.getElementById('time-display').textContent=val||'08:00';
+  S.avisosHora=val||'08:00';
+}
+
+function saveAvisos() {
+  DB.set('avisosDias',S.avisosDias);
+  DB.set('avisosHora',S.avisosHora);
+  toast('Configuração salva!');
+}
+
+// ============================================================
+// BUSCAR
+// ============================================================
+function renderBuscar(filter) {
+  const content=document.getElementById('buscar-content');
+  content.innerHTML='';
+  Object.entries(BUSCAR_DATA).forEach(([cat,items])=>{
+    const filtered=filter?items.filter(i=>i.nome.toLowerCase().includes(filter.toLowerCase())||i.desc.toLowerCase().includes(filter.toLowerCase())):items;
+    if(!filtered.length) return;
+    const sec=document.createElement('div');
+    sec.className='buscar-categoria';
+    sec.innerHTML=`<div class="buscar-cat-label">${cat}</div>`+filtered.map(item=>`<div class="buscar-item" onclick="abrirBuscarItem('${item.nome}')"><div class="buscar-dot ${item.cor}"></div><div class="buscar-item-info"><div class="buscar-item-title">${item.nome}</div><div class="buscar-item-sub">${item.desc.substring(0,60)}...</div></div></div>`).join('');
+    content.appendChild(sec);
+  });
+}
+
+function filterBuscar(v) { renderBuscar(v); }
+
+function abrirBuscarItem(nome) {
+  openModal('modal-orient');
+  setTimeout(()=>{const el=document.getElementById('orient-input');if(el)el.value=`Estou sentindo: ${nome}`;},100);
+}
+
+// ============================================================
+// ORIENTAÇÃO
+// ============================================================
+async function gerarOrientacao() {
+  const input=document.getElementById('orient-input').value.trim();
+  if(!input){toast('Descreva o que está sentindo primeiro.');return;}
+
+  document.getElementById('orient-loading').style.display='flex';
+  document.getElementById('orient-resposta').style.display='none';
+  document.getElementById('orient-btn').disabled=true;
+
+  const emocaoFreq=Object.entries(S.perfil.emocoes_freq).sort((a,b)=>b[1]-a[1]).slice(0,3).map(e=>e[0]).join(', ');
+
+  const prompt=`Você é um especialista em Inteligência Emocional e bem-estar psicológico. ${S.name || 'A pessoa'} está passando pelo seguinte:
+
+"${input}"
+
+${emocaoFreq?`Emoções que essa pessoa sente com frequência: ${emocaoFreq}`:''}
+
+Dê uma orientação personalizada, acolhedora e de alívio imediato em 3 parágrafos curtos:
+1. Reconheça o que a pessoa está sentindo com empatia genuína
+2. Explique brevemente o que está acontecendo (use linguagem simples, sem termos técnicos)  
+3. Ofereça um pensamento que traga alívio imediato
+
+Linguagem simples, informal, acolhedora. Sem diagnóstico. Sem ações. Máximo 120 palavras no total.`;
+
+  try {
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:300,messages:[{role:'user',content:prompt}]})
+    });
+    const data=await res.json();
+    const texto=data.content?.[0]?.text||orientacaoFallback();
+    mostrarOrientacao(texto);
+  } catch {
+    mostrarOrientacao(orientacaoFallback());
+  }
+}
+
+function orientacaoFallback() {
+  return `${S.name?S.name+', o':' O'} que você está sentindo é real e válido. Sua mente está trabalhando muito — e isso tem um custo.\n\nQuando tudo pesa ao mesmo tempo, o sistema nervoso entra em alerta. Não é fraqueza — é fisiologia.\n\nVocê não precisa resolver tudo agora. Só precisa atravessar esse momento. E você está fazendo isso.`;
+}
+
+function mostrarOrientacao(texto) {
+  document.getElementById('orient-loading').style.display='none';
+  const el=document.getElementById('orient-resposta');
+  el.style.display='block';
+  el.innerHTML=texto.split('\n').filter(Boolean).map(p=>`<p style="margin-bottom:0.75rem">${p}</p>`).join('');
+  document.getElementById('orient-btn').disabled=false;
+  addCredito('Orientação de Caminho',2);
+}
+
+// ============================================================
+// CONQUISTA
+// ============================================================
+function showConquista(icon,title,desc) {
+  document.getElementById('popup-icon').textContent=icon;
+  document.getElementById('popup-title').textContent=title;
+  document.getElementById('popup-desc').textContent=desc;
+  document.getElementById('conquista-popup').classList.add('open');
+}
+function closeConquista() { document.getElementById('conquista-popup').classList.remove('open'); }
+
+// ============================================================
+// ADMIN
+// ============================================================
+function renderAdmin() {
+  const users=S.adminUsers;
+  const stats=S.adminStats;
+  const perfil=S.perfil;
+
+  document.getElementById('adm-users').textContent=users.length;
+  document.getElementById('adm-today').textContent=users.filter(u=>u.data===hoje()).length;
+  document.getElementById('adm-msgs').textContent=stats.msgs_total||0;
+  const avgS=perfil.stars_count>0?(perfil.stars_total/perfil.stars_count).toFixed(1):'—';
+  document.getElementById('adm-stars').textContent=avgS;
+  document.getElementById('adm-sessoes').textContent=stats.sessoes||0;
+  document.getElementById('adm-resp').textContent=stats.resp||0;
+
+  // Emoções frequentes
+  const emEl=document.getElementById('adm-emocoes');
+  const emFreq=Object.entries(perfil.emocoes_freq).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  const maxCount=emFreq[0]?.[1]||1;
+  emEl.innerHTML=emFreq.length?emFreq.map(([em,count])=>`<div class="emocao-bar"><span class="emocao-bar-label">${em}</span><div class="emocao-bar-track"><div class="emocao-bar-fill" style="width:${(count/maxCount*100)}%"></div></div><span class="emocao-bar-num">${count}</span></div>`).join(''):'<div style="font-size:0.82rem;color:var(--text-muted)">nenhuma sessão registrada ainda</div>';
+
+  // Usuários
+  const usEl=document.getElementById('adm-users-list');
+  usEl.innerHTML=users.slice(-10).reverse().map(u=>`<div class="user-row"><div><div class="user-row-name">${u.name}</div><div class="user-row-info">${u.data} · ${u.sessoes||0} sessões · ${u.creditos||0} créditos</div></div></div>`).join('')||'<div style="font-size:0.82rem;color:var(--text-muted)">nenhum usuário ainda</div>';
+
+  // Msgs avaliadas
+  const msgsData=DB.get('msgs_hoje',{data:'',msgs:[]});
+  const avaliadas=msgsData.msgs.filter(m=>m.avaliada);
+  const mlEl=document.getElementById('adm-msgs-list');
+  mlEl.innerHTML=avaliadas.length?avaliadas.map(m=>`<div class="msg-sent-item"><span>${m.estilo}</span><span class="msg-sent-stars">${'★'.repeat(m.stars)}</span></div>`).join(''):'<div style="font-size:0.82rem;color:var(--text-muted)">nenhuma avaliação hoje</div>';
+}
+
+// ============================================================
+// UTILS
+// ============================================================
+function shareApp() {
+  const url=window.location.href;
+  if(navigator.share){navigator.share({title:'NeuroExodus',text:`${S.name} te indicou o NeuroExodus. Inteligência Emocional. Alívio Imediato.`,url});}
+  else{navigator.clipboard.writeText(url).then(()=>toast('Link copiado!'));}
+  addCredito('Indicação de amigo',10);
+  closeModalById('modal-jornada');
+}
+
+// ============================================================
+// INIT
+// ============================================================
+window.onload=()=>{
+  // Check admin
+  if(window.location.search.includes('admin')){
+    const pass=prompt('Senha admin:');
+    if(pass===ADMIN_PASS){renderAdmin();showScreen('s-admin');return;}
+  }
+  if(S.name){initHome();showScreen('s-home');}
+  initAvisos();
+};
+</script>
+</body>
+</html>
